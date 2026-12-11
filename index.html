@@ -343,6 +343,21 @@
   .final p{color:var(--mut); max-width:580px; margin:22px auto 30px; line-height:1.7; font-size:15.5px;}
   .final p b{color:#fff;}
   .final-cta{display:flex; flex-wrap:wrap; gap:12px; justify-content:center;}
+  /* share */
+  .share{max-width:580px; margin:44px auto 0; padding-top:30px; border-top:1px solid var(--line);}
+  .final .share-sub{margin:0 auto 18px; font-size:14px;}
+  .share-row{display:grid; grid-template-columns:repeat(4,1fr); gap:10px;}
+  .sh-btn{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; min-height:52px; padding:16px 6px; border-radius:12px; background:var(--panel2); border:1px solid var(--line2); color:#fff; font-family:inherit; font-weight:700; font-size:12.5px; text-decoration:none; cursor:pointer; transition:border-color .2s, transform .2s;}
+  .sh-btn svg{width:22px; height:22px; flex-shrink:0;}
+  .sh-btn:hover{border-color:var(--orange);}
+  .sh-btn:active{transform:scale(.97);}
+  .sh-btn:focus-visible{outline:2px solid var(--orange); outline-offset:2px;}
+  .sh-wa{border-color:var(--orange);}
+  .sh-wa svg{color:var(--orange);}
+  @media (max-width:520px){
+    .share-row{grid-template-columns:repeat(2,1fr);}
+    .sh-btn{flex-direction:row; padding:14px 8px; font-size:14px;}
+  }
   .final-cta .btn{padding:16px 30px; font-size:16px;}
 
   /* ---------- sticky ---------- */
@@ -992,6 +1007,16 @@
         Mesaj pe WhatsApp
       </a>
     </div>
+    <div class="share" data-share-url="https://al-nistor09.github.io/tesla-model-s-70-D/?v=2">
+      <div class="sec-label"><span class="sl">/</span> distribuie anunțul</div>
+      <p class="share-sub">Cunoști pe cineva care caută o Tesla? Trimite-i anunțul.</p>
+      <div class="share-row">
+        <a class="sh-btn sh-wa" href="https://wa.me/?text=Tesla%20Model%20S%2070D%2C%202015%20%C2%B7%2023.750%20%E2%82%AC%20%C2%B7%20Supercharging%20gratuit%20pe%20via%C8%9B%C4%83%3A%20https%3A%2F%2Fal-nistor09.github.io%2Ftesla-model-s-70-D%2F%3Fv%3D2" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>WhatsApp</a>
+        <a class="sh-btn" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fal-nistor09.github.io%2Ftesla-model-s-70-D%2F%3Fv%3D2" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>Facebook</a>
+        <button class="sh-btn" type="button" data-share="instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg>Instagram</button>
+        <button class="sh-btn" type="button" data-share="copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>Copiază</button>
+      </div>
+    </div>
   </div>
 </section>
 </main>
@@ -1358,6 +1383,34 @@
       }
     });
   });
+  /* share */
+  var shareBox = document.querySelector('.share');
+  if(shareBox){
+    var shareUrl = shareBox.getAttribute('data-share-url');
+    function copyLink(msg){
+      function done(){ showToast('<span class="o">✓</span> ' + msg); }
+      function fallback(){
+        var ta = document.createElement('textarea');
+        ta.value = shareUrl; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try{ document.execCommand('copy'); done(); } catch(e){ showToast(shareUrl); }
+        document.body.removeChild(ta);
+      }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(shareUrl).then(done).catch(fallback);
+      } else fallback();
+    }
+    shareBox.querySelectorAll('[data-share]').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        if(btn.getAttribute('data-share') === 'instagram'){
+          var touch = window.matchMedia('(pointer:coarse)').matches;
+          if(touch && navigator.share){
+            navigator.share({ title: 'Tesla Model S 70D — 23.750 €', url: shareUrl }).catch(function(){});
+          } else copyLink('Link copiat — lipește-l în Instagram');
+        } else copyLink('Link copiat');
+      });
+    });
+  }
 })();
 </script>
 </body>
