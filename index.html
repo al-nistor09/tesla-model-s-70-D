@@ -1403,10 +1403,13 @@
     shareBox.querySelectorAll('[data-share]').forEach(function(btn){
       btn.addEventListener('click', function(){
         if(btn.getAttribute('data-share') === 'instagram'){
-          var touch = window.matchMedia('(pointer:coarse)').matches;
-          if(touch && navigator.share){
-            navigator.share({ title: 'Tesla Model S 70D — 23.750 €', url: shareUrl }).catch(function(){});
-          } else copyLink('Link copiat — lipește-l în Instagram');
+          // Instagram has no web share link: copy the link, then open the app so it can be pasted.
+          copyLink('Link copiat — lipește-l în Instagram');
+          var ua = navigator.userAgent;
+          var app = /Android/i.test(ua)
+            ? 'intent://www.instagram.com/#Intent;package=com.instagram.android;scheme=https;S.browser_fallback_url=https%3A%2F%2Fwww.instagram.com%2F;end'
+            : /iPhone|iPad|iPod/i.test(ua) ? 'instagram://app' : null;
+          if(app) setTimeout(function(){ window.location.href = app; }, 900);
         } else copyLink('Link copiat');
       });
     });
