@@ -631,9 +631,11 @@
   .music .eq i{display:block; width:3px; height:100%; border-radius:2px; background:currentColor; transform-origin:bottom; animation:eq 1s ease-in-out infinite;}
   .music .eq i:nth-child(2){animation-delay:-.35s;} .music .eq i:nth-child(3){animation-delay:-.7s;}
   .music.playing{color:var(--orange); border-color:var(--orange);}
+  .music.loading{animation:musicPulse 1.1s ease-in-out infinite;}
+  @keyframes musicPulse{0%,100%{box-shadow:0 0 0 0 rgba(240,97,49,.55);} 50%{box-shadow:0 0 0 8px rgba(240,97,49,0);}}
   .music.playing svg{display:none;} .music.playing .eq{display:flex;}
   @keyframes eq{0%,100%{transform:scaleY(.3);} 50%{transform:scaleY(1);}}
-  @media (prefers-reduced-motion: reduce){.music .eq i{animation:none; transform:scaleY(.7);} .music{transition:none;}}
+  @media (prefers-reduced-motion: reduce){.music .eq i{animation:none; transform:scaleY(.7);} .music{transition:none;} .music.loading{animation:none;}}
   /* "listen to the song?" card next to the music button */
   .music-ask{position:fixed; left:max(16px, env(safe-area-inset-left,0px)); bottom:calc(72px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); z-index:61;
     width:min(300px, calc(100vw - 32px)); padding:16px 16px 14px; border-radius:16px;
@@ -1091,7 +1093,7 @@
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m22 9-6 6M16 9l6 6"/></svg>
   <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
 </button>
-<audio id="song" src="song.mp3" preload="none" loop></audio>
+<audio id="song" src="song.mp3" preload="none" loop playsinline></audio>
 <div class="music-ask" id="musicAsk" role="dialog" aria-modal="false" aria-labelledby="musicAskT" aria-hidden="true">
   <button class="ma-x" type="button" aria-label="Închide" tabindex="-1">×</button>
   <div class="ma-t" id="musicAskT">Mașina are și o <span class="o">melodie</span></div>
@@ -1446,11 +1448,25 @@
       music.setAttribute('aria-label', (on ? 'Oprește' : 'Pornește') + ' muzica: „Ia-mă acasă, Model S”');
     }
     music.addEventListener('click', function(){
-      if(song.paused){ song.play().catch(function(){ setPlaying(false); }); }
+      if(song.paused) startSong();
       else song.pause();
     });
+    function setLoading(on){ music.classList.toggle('loading', on); }
+    function startSong(){
+      setLoading(true);
+      var pr;
+      try{ pr = song.play(); }catch(err){ playFailed(err); return; }
+      if(pr && pr.catch) pr.catch(playFailed);
+    }
+    function playFailed(err){
+      setLoading(false); setPlaying(false);
+      showToast('Melodia nu a pornit' + (err && err.name ? ' (' + err.name + ')' : '') + ' — încearcă butonul din stânga jos');
+    }
+    song.addEventListener('playing', function(){ setLoading(false); });
+    song.addEventListener('waiting', function(){ if(!song.paused) setLoading(true); });
+    song.addEventListener('error', function(){ playFailed({ name: 'eroare ' + (song.error ? song.error.code : '') }); });
     song.addEventListener('play', function(){ setPlaying(true); });
-    song.addEventListener('pause', function(){ setPlaying(false); });
+    song.addEventListener('pause', function(){ setPlaying(false); setLoading(false); });
 
     /* ask once, 10 s after the page opens */
     var ask = document.getElementById('musicAsk'), viewerEl = document.getElementById('viewer');
@@ -1472,7 +1488,7 @@
     }
     if(ask && !seen()){
       setTimeout(showAsk, 10000);
-      ask.querySelector('.ma-yes').addEventListener('click', function(){ hideAsk(); song.play().catch(function(){}); });
+      ask.querySelector('.ma-yes').addEventListener('click', function(){ startSong(); hideAsk(); });
       ask.querySelector('.ma-no').addEventListener('click', hideAsk);
       ask.querySelector('.ma-x').addEventListener('click', hideAsk);
       music.addEventListener('click', hideAsk);
