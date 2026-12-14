@@ -1468,11 +1468,9 @@
     song.addEventListener('play', function(){ setPlaying(true); });
     song.addEventListener('pause', function(){ setPlaying(false); setLoading(false); });
 
-    /* ask once, 10 s after the page opens */
+    /* ask on every visit, 10 s after the page opens */
     var ask = document.getElementById('musicAsk'), viewerEl = document.getElementById('viewer');
-    var askKey = 'musicAskShown', askTimer = null;
-    function seen(){ try{ return localStorage.getItem(askKey) === '1'; }catch(e){ return false; } }
-    function markSeen(){ try{ localStorage.setItem(askKey, '1'); }catch(e){} }
+    var askTimer = null;
     function askButtons(on){ ask.querySelectorAll('button').forEach(function(x){ x.tabIndex = on ? 0 : -1; }); }
     function hideAsk(){
       if(!ask.classList.contains('show')) return;
@@ -1480,13 +1478,12 @@
       clearTimeout(askTimer);
     }
     function showAsk(){
-      if(seen() || !song.paused) return;
+      if(!song.paused) return;
       if(document.hidden || (viewerEl && viewerEl.classList.contains('open'))){ setTimeout(showAsk, 4000); return; }
-      markSeen();
       ask.classList.add('show'); ask.setAttribute('aria-hidden', 'false'); askButtons(true);
       askTimer = setTimeout(hideAsk, 20000);
     }
-    if(ask && !seen()){
+    if(ask){
       setTimeout(showAsk, 10000);
       ask.querySelector('.ma-yes').addEventListener('click', function(){ startSong(); hideAsk(); });
       ask.querySelector('.ma-no').addEventListener('click', hideAsk);
